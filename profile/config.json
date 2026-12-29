@@ -1,0 +1,115 @@
+{
+  "username": "BackSoftDEV",
+  "headerName": "BACH",
+  "role": "Fullstack Developer · Java, Spring Boot, React & TypeScript",
+  "location": "Ha Noi, Vietnam",
+  "avatar": "profile/avatar.jpg",
+  "about": [
+    {
+      "message": "feat: building animated square-grid GitHub profile",
+      "date": "today"
+    },
+    {
+      "message": "chore: exploring Rust desktop tools & TypeScript systems",
+      "date": "this week"
+    },
+    {
+      "message": "ship: MouseBatteryTray & dental-care-system web app",
+      "date": "last month"
+    },
+    {
+      "message": "init: started fullstack software journey at STI Vietnam",
+      "date": "2023"
+    }
+  ],
+  "stack": [
+    { "name": "Java", "icon": "openjdk" },
+    { "name": "Spring", "icon": "spring" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "React", "icon": "react" },
+    { "name": "Vite", "icon": "vite" },
+    { "name": "Ant Design", "icon": "antdesign" },
+    { "name": "Rust", "icon": "rust" },
+    { "name": "Three.js", "icon": "threedotjs" },
+    { "name": "Socket.io", "icon": "socketdotio" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "MySQL", "icon": "mysql" },
+    { "name": "Redis", "icon": "redis" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Git", "icon": "git" },
+    { "name": "Figma", "icon": "figma" }
+  ],
+  "projects": [
+    {
+      "name": "portfolio",
+      "url": "https://github.com/BackSoftDEV/portfolio",
+      "description": "Personal developer portfolio showcasing projects and tech stack.",
+      "language": "JavaScript",
+      "tags": ["Web", "Frontend", "UI"]
+    },
+    {
+      "name": "MouseBatteryTray",
+      "url": "https://github.com/BackSoftDEV/MouseBatteryTray",
+      "description": "Lightweight Windows tray utility monitoring wireless mouse battery.",
+      "language": "Rust",
+      "tags": ["Windows", "Tray", "System"]
+    },
+    {
+      "name": "dental-care-system",
+      "url": "https://github.com/BackSoftDEV/dental-care-system",
+      "description": "Dental clinic management system built with TypeScript.",
+      "language": "TypeScript",
+      "tags": ["React", "Fullstack", "Clinic"]
+    },
+    {
+      "name": "SpringBoot-BootStrap-BasicBachDev",
+      "url": "https://github.com/BackSoftDEV/SpringBoot-BootStrap-BasicBachDev",
+      "description": "Web application built with Spring Boot, Bootstrap, and SQL Server.",
+      "language": "Java",
+      "tags": ["Spring Boot", "Bootstrap", "SQL"]
+    }
+  ],
+  "links": [
+    {
+      "name": "GitHub",
+      "handle": "@BackSoftDEV",
+      "url": "https://github.com/BackSoftDEV",
+      "icon": "github"
+    },
+    {
+      "name": "Portfolio",
+      "handle": "BackSoftDEV",
+      "url": "https://github.com/BackSoftDEV/portfolio",
+      "icon": "globe"
+    },
+    {
+      "name": "LinkedIn",
+      "handle": "backsoftdev",
+      "url": "https://linkedin.com/in/backsoftdev",
+      "icon": "linkedin"
+    },
+    {
+      "name": "Email",
+      "handle": "contact@backsoftdev",
+      "url": "mailto:contact@backsoftdev.dev",
+      "icon": "mail"
+    }
+  ],
+  "theme": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "muted": "#7A5E5A",
+      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "muted": "#A98F8B",
+      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+    }
+  }
+}
