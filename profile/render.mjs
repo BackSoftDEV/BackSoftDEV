@@ -815,6 +815,7 @@ function pictureTag(name, alt, width) {
 function buildReadme() {
   const p = config.projects.slice(0, 4);
   const l = config.links.slice(0, 4);
+  const linkWidth = `${Math.floor(96 / Math.max(1, l.length))}%`;
   return `<p align="center">
   ${pictureTag('header', `${config.headerName} - ${config.role}`, '100%')}
 </p>
@@ -851,7 +852,7 @@ function buildReadme() {
 </p>
 
 <p align="center">
-  ${l.map((item, i) => `<a href="${esc(item.url)}">${pictureTag(`link-${i}`, `${item.name} (${item.handle})`, '23%')}</a>`).join('\n  ')}
+  ${l.map((item, i) => `<a href="${esc(item.url)}">${pictureTag(`link-${i}`, `${item.name} (${item.handle})`, linkWidth)}</a>`).join('\n  ')}
 </p>
 
 <p align="center">

@@ -132,7 +132,7 @@
   "projects": [
     {
       "name": "portfolio",
-      "url": "https://github.com/BackSoftDEV/portfolio",
+      "url": "https://backsoftdev.github.io/portfolio/",
       "description": "Personal developer portfolio showcasing projects and tech stack.",
       "language": "JavaScript",
       "tags": [
@@ -185,14 +185,8 @@
     {
       "name": "Portfolio",
       "handle": "BackSoftDEV",
-      "url": "https://github.com/BackSoftDEV/portfolio",
+      "url": "https://backsoftdev.github.io/portfolio/",
       "icon": "globe"
-    },
-    {
-      "name": "LinkedIn",
-      "handle": "backsoftdev",
-      "url": "https://linkedin.com/in/backsoftdev",
-      "icon": "linkedin"
     },
     {
       "name": "Email",
