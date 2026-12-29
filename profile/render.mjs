@@ -743,7 +743,7 @@ async function renderFooter(theme) {
 }
 
 function pictureTag(name, alt, width) {
-  return `<img src="profile/cards/${name}-dark.svg#gh-dark-mode-only" alt="${esc(alt)}" width="${width}"><img src="profile/cards/${name}-light.svg#gh-light-mode-only" alt="${esc(alt)}" width="${width}">`;
+  return `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg"><img src="profile/cards/${name}-light.svg" alt="${esc(alt)}" width="${width}"></picture>`;
 }
 
 function buildReadme() {
