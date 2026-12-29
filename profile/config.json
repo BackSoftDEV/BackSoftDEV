@@ -1,7 +1,11 @@
 {
   "username": "BackSoftDEV",
   "headerName": "BACH",
-  "headerNames": ["FULL STACK", "BACK DEV", "BACH DINH"],
+  "headerNames": [
+    "FULL STACK",
+    "BACK DEV",
+    "BACH DINH"
+  ],
   "role": "Fullstack Developer · Java, Spring Boot, React & TypeScript",
   "location": "Ha Noi, Vietnam",
   "avatar": "profile/avatar.jpg",
@@ -24,31 +28,106 @@
     }
   ],
   "stack": [
-    { "name": "Java", "icon": "openjdk" },
-    { "name": "Spring", "icon": "spring" },
-    { "name": "JavaScript", "icon": "javascript" },
-    { "name": "TypeScript", "icon": "typescript" },
-    { "name": "React", "icon": "react" },
-    { "name": "React Router", "icon": "reactrouter" },
-    { "name": "React Hook Form", "icon": "reacthookform" },
-    { "name": "Vite", "icon": "vite" },
-    { "name": "Ant Design", "icon": "antdesign" },
-    { "name": "Bootstrap", "icon": "bootstrap" },
-    { "name": "Chart.js", "icon": "chartdotjs" },
-    { "name": "Three.js", "icon": "threedotjs" },
-    { "name": "Socket.io", "icon": "socketdotio" },
-    { "name": "SQL Server", "icon": "sqlserver" },
-    { "name": "MySQL", "icon": "mysql" },
-    { "name": "PostgreSQL", "icon": "postgresql" },
-    { "name": "SQLite", "icon": "sqlite" },
-    { "name": "Redis", "icon": "redis" },
-    { "name": "Docker", "icon": "docker" },
-    { "name": "Git", "icon": "git" },
-    { "name": "GitHub", "icon": "github" },
-    { "name": "GitLab", "icon": "gitlab" },
-    { "name": "Postman", "icon": "postman" },
-    { "name": "Figma", "icon": "figma" },
-    { "name": "Rust", "icon": "rust" }
+    {
+      "name": "Java",
+      "icon": "openjdk"
+    },
+    {
+      "name": "Spring",
+      "icon": "spring"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "React",
+      "icon": "react"
+    },
+    {
+      "name": "React Router",
+      "icon": "reactrouter"
+    },
+    {
+      "name": "React Hook Form",
+      "icon": "reacthookform"
+    },
+    {
+      "name": "Vite",
+      "icon": "vite"
+    },
+    {
+      "name": "Ant Design",
+      "icon": "antdesign"
+    },
+    {
+      "name": "Bootstrap",
+      "icon": "bootstrap"
+    },
+    {
+      "name": "Chart.js",
+      "icon": "chartdotjs"
+    },
+    {
+      "name": "Three.js",
+      "icon": "threedotjs"
+    },
+    {
+      "name": "Socket.io",
+      "icon": "socketdotio"
+    },
+    {
+      "name": "SQL Server",
+      "icon": "sqlserver"
+    },
+    {
+      "name": "MySQL",
+      "icon": "mysql"
+    },
+    {
+      "name": "PostgreSQL",
+      "icon": "postgresql"
+    },
+    {
+      "name": "SQLite",
+      "icon": "sqlite"
+    },
+    {
+      "name": "Redis",
+      "icon": "redis"
+    },
+    {
+      "name": "Docker",
+      "icon": "docker"
+    },
+    {
+      "name": "Git",
+      "icon": "git"
+    },
+    {
+      "name": "GitHub",
+      "icon": "github"
+    },
+    {
+      "name": "GitLab",
+      "icon": "gitlab"
+    },
+    {
+      "name": "Postman",
+      "icon": "postman"
+    },
+    {
+      "name": "Figma",
+      "icon": "figma"
+    },
+    {
+      "name": "Rust",
+      "icon": "rust"
+    }
   ],
   "projects": [
     {
@@ -56,28 +135,44 @@
       "url": "https://github.com/BackSoftDEV/portfolio",
       "description": "Personal developer portfolio showcasing projects and tech stack.",
       "language": "JavaScript",
-      "tags": ["Web", "Frontend", "UI"]
+      "tags": [
+        "Web",
+        "Frontend",
+        "UI"
+      ]
     },
     {
       "name": "MouseBatteryTray",
       "url": "https://github.com/BackSoftDEV/MouseBatteryTray",
       "description": "Lightweight Windows tray utility monitoring wireless mouse battery.",
       "language": "Rust",
-      "tags": ["Windows", "Tray", "System"]
+      "tags": [
+        "Windows",
+        "Tray",
+        "System"
+      ]
     },
     {
       "name": "dental-care-system",
       "url": "https://github.com/BackSoftDEV/dental-care-system",
       "description": "Dental clinic management system built with TypeScript.",
       "language": "TypeScript",
-      "tags": ["React", "Fullstack", "Clinic"]
+      "tags": [
+        "React",
+        "Fullstack",
+        "Clinic"
+      ]
     },
     {
       "name": "SpringBoot-BootStrap-BasicBachDev",
       "url": "https://github.com/BackSoftDEV/SpringBoot-BootStrap-BasicBachDev",
       "description": "Web application built with Spring Boot, Bootstrap, and SQL Server.",
       "language": "Java",
-      "tags": ["Spring Boot", "Bootstrap", "SQL"]
+      "tags": [
+        "Spring Boot",
+        "Bootstrap",
+        "SQL"
+      ]
     }
   ],
   "links": [
@@ -108,18 +203,30 @@
   ],
   "theme": {
     "light": {
-      "card": "#FBF3EC",
-      "border": "#EAD3CC",
-      "text": "#1E0B0C",
-      "muted": "#7A5E5A",
-      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+      "card": "#FAF7F0",
+      "border": "#E3D7BF",
+      "text": "#1F1A12",
+      "muted": "#7A6E58",
+      "squares": [
+        "#EFE9DC",
+        "#E5D2A8",
+        "#CFA862",
+        "#A67C2E",
+        "#755419"
+      ]
     },
     "dark": {
-      "card": "#140A0B",
-      "border": "#2E1A1C",
-      "text": "#FBF3EC",
-      "muted": "#A98F8B",
-      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+      "card": "#100E0A",
+      "border": "#332B1D",
+      "text": "#F7F1E3",
+      "muted": "#A89C84",
+      "squares": [
+        "#1E1A12",
+        "#4D3D22",
+        "#8A6E3B",
+        "#C5A059",
+        "#E6C882"
+      ]
     }
   }
 }

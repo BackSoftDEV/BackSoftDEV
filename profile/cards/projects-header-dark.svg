@@ -32,10 +32,10 @@
       }
     }
   </style>
-  <rect x="1" y="1" width="1278" height="70" rx="14" fill="#140A0B" stroke="#2E1A1C" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1278" height="70" rx="14" fill="#100E0A" stroke="#332B1D" stroke-width="1.5"/>
   
-    <rect class="psq" x="36" y="27" width="16" height="16" rx="3.5" fill="#FF5A5E"/>
-    <text x="66" y="41" font-size="16" font-weight="700" fill="#FBF3EC">PROJECTS</text>
-    <text x="1240" y="41" text-anchor="end" font-size="13.5" fill="#A98F8B">$ ls ./featured-repos</text>
+    <rect class="psq" x="36" y="27" width="16" height="16" rx="3.5" fill="#E6C882"/>
+    <text x="66" y="41" font-size="16" font-weight="700" fill="#F7F1E3">PROJECTS</text>
+    <text x="1240" y="41" text-anchor="end" font-size="13.5" fill="#A89C84">$ ls ./featured-repos</text>
   
 </svg>

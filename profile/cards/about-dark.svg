@@ -38,35 +38,35 @@
       }
     }
   </style>
-  <rect x="1" y="1" width="1278" height="258" rx="14" fill="#140A0B" stroke="#2E1A1C" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1278" height="258" rx="14" fill="#100E0A" stroke="#332B1D" stroke-width="1.5"/>
   
-    <text x="42" y="44" font-size="14" font-weight="700" fill="#A98F8B">$ git log --graph --oneline -n 4</text>
-    <line x1="42" y1="60" x2="1238" y2="60" stroke="#2E1A1C" stroke-width="1"/>
-    <line class="branch-line" x1="51" y1="92" x2="51" y2="218" stroke="#9A1218" stroke-width="2.5"/>
+    <text x="42" y="44" font-size="14" font-weight="700" fill="#A89C84">$ git log --graph --oneline -n 4</text>
+    <line x1="42" y1="60" x2="1238" y2="60" stroke="#332B1D" stroke-width="1"/>
+    <line class="branch-line" x1="51" y1="92" x2="51" y2="218" stroke="#8A6E3B" stroke-width="2.5"/>
     <g class="c-row" style="animation-delay:0.00s">
-      <rect x="44" y="82" width="14" height="14" rx="3" fill="#FF5A5E"/>
-      <text x="76" y="94" font-size="15" font-weight="700" fill="#E1141A">baa779f</text>
-      <text x="152" y="94" font-size="14" font-weight="700" fill="#FF5A5E">(HEAD -&gt; main)</text>
-      <text x="292" y="94" font-size="15" font-weight="400" fill="#FBF3EC">feat: building animated square-grid GitHub profile</text>
-      <text x="1236" y="94" text-anchor="end" font-size="13.5" font-weight="400" fill="#A98F8B">today</text>
+      <rect x="44" y="82" width="14" height="14" rx="3" fill="#E6C882"/>
+      <text x="76" y="94" font-size="15" font-weight="700" fill="#C5A059">baa779f</text>
+      <text x="152" y="94" font-size="14" font-weight="700" fill="#E6C882">(HEAD -&gt; main)</text>
+      <text x="292" y="94" font-size="15" font-weight="400" fill="#F7F1E3">feat: building animated square-grid GitHub profile</text>
+      <text x="1236" y="94" text-anchor="end" font-size="13.5" font-weight="400" fill="#A89C84">today</text>
     </g><g class="c-row" style="animation-delay:0.28s">
-      <rect x="44" y="124" width="14" height="14" rx="3" fill="#E1141A"/>
-      <text x="76" y="136" font-size="15" font-weight="700" fill="#E1141A">483c448</text>
+      <rect x="44" y="124" width="14" height="14" rx="3" fill="#C5A059"/>
+      <text x="76" y="136" font-size="15" font-weight="700" fill="#C5A059">483c448</text>
       
-      <text x="152" y="136" font-size="15" font-weight="400" fill="#FBF3EC">chore: exploring Rust desktop tools &amp; TypeScript systems</text>
-      <text x="1236" y="136" text-anchor="end" font-size="13.5" font-weight="400" fill="#A98F8B">this week</text>
+      <text x="152" y="136" font-size="15" font-weight="400" fill="#F7F1E3">chore: exploring Rust desktop tools &amp; TypeScript systems</text>
+      <text x="1236" y="136" text-anchor="end" font-size="13.5" font-weight="400" fill="#A89C84">this week</text>
     </g><g class="c-row" style="animation-delay:0.56s">
-      <rect x="44" y="166" width="14" height="14" rx="3" fill="#E1141A"/>
-      <text x="76" y="178" font-size="15" font-weight="700" fill="#E1141A">4705ecd</text>
+      <rect x="44" y="166" width="14" height="14" rx="3" fill="#C5A059"/>
+      <text x="76" y="178" font-size="15" font-weight="700" fill="#C5A059">4705ecd</text>
       
-      <text x="152" y="178" font-size="15" font-weight="400" fill="#FBF3EC">ship: MouseBatteryTray &amp; dental-care-system web app</text>
-      <text x="1236" y="178" text-anchor="end" font-size="13.5" font-weight="400" fill="#A98F8B">last month</text>
+      <text x="152" y="178" font-size="15" font-weight="400" fill="#F7F1E3">ship: MouseBatteryTray &amp; dental-care-system web app</text>
+      <text x="1236" y="178" text-anchor="end" font-size="13.5" font-weight="400" fill="#A89C84">last month</text>
     </g><g class="c-row" style="animation-delay:0.84s">
-      <rect x="44" y="208" width="14" height="14" rx="3" fill="#E1141A"/>
-      <text x="76" y="220" font-size="15" font-weight="700" fill="#E1141A">3222400</text>
+      <rect x="44" y="208" width="14" height="14" rx="3" fill="#C5A059"/>
+      <text x="76" y="220" font-size="15" font-weight="700" fill="#C5A059">3222400</text>
       
-      <text x="152" y="220" font-size="15" font-weight="400" fill="#FBF3EC">init: started fullstack software journey at STI Vietnam</text>
-      <text x="1236" y="220" text-anchor="end" font-size="13.5" font-weight="400" fill="#A98F8B">2023</text>
+      <text x="152" y="220" font-size="15" font-weight="400" fill="#F7F1E3">init: started fullstack software journey at STI Vietnam</text>
+      <text x="1236" y="220" text-anchor="end" font-size="13.5" font-weight="400" fill="#A89C84">2023</text>
     </g>
   
 </svg>
