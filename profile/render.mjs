@@ -252,6 +252,8 @@ async function renderHeader(mode, theme, avatarDataUri) {
 
   const slotSec = 4;
   const totalSec = names.length * slotSec;
+  const leadIn = 1.2;
+  const waveDur = 0.9;
   let phraseGroups = '';
 
   for (let pi = 0; pi < names.length; pi++) {
@@ -277,21 +279,25 @@ async function renderHeader(mode, theme, avatarDataUri) {
             if (c >= 0 && c < cols && r >= 0 && r < rows) {
               const x = (nx + c * nStep).toFixed(1);
               const y = (ny + r * nStep).toFixed(1);
-              rects += `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${theme.squares[4]}"/>`;
+              const colDelay = (c / (cols - 1)) * waveDur + gy * 0.015;
+              const rawDelay = pi * slotSec + colDelay - leadIn;
+              const delaySec = ((((rawDelay % totalSec) + totalSec) % totalSec) - totalSec).toFixed(2);
+              rects += `<rect class="px-lit" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${theme.squares[4]}" style="animation-delay:${delaySec}s"/>`;
             }
           }
         }
       }
       cursor += charW + charGap;
     }
-    const delaySec = pi === 0 ? 0 : -(totalSec - pi * slotSec);
-    phraseGroups += `<g class="phrase" style="animation-delay:${delaySec}s">${rects}</g>`;
+    phraseGroups += `<g class="phrase">${rects}</g>`;
   }
 
   const slotPct = 100 / names.length;
-  const holdEnd = (slotPct * 0.78).toFixed(2);
-  const fadeOutEnd = (slotPct * 0.94).toFixed(2);
-  const fadeInStart = (100 - slotPct * 0.14).toFixed(2);
+  const popPeak = (slotPct * 0.075).toFixed(2);
+  const settle = (slotPct * 0.14).toFixed(2);
+  const holdEnd = (slotPct * 0.86).toFixed(2);
+  const dimMid = (slotPct * 0.93).toFixed(2);
+  const wipeEnd = slotPct.toFixed(2);
 
   const css = `
     ${fontCss}
@@ -301,20 +307,22 @@ async function renderHeader(mode, theme, avatarDataUri) {
       95% { opacity: 0.85; }
       100% { opacity: 0.6; }
     }
-    @keyframes phraseCycle {
-      0%, ${holdEnd}% { opacity: 1; }
-      ${fadeOutEnd}%, ${fadeInStart}% { opacity: 0; }
-      100% { opacity: 1; }
+    @keyframes pxWave {
+      0% { opacity: 0; transform: scale(0.55); fill: ${theme.squares[2]}; }
+      ${popPeak}% { opacity: 1; transform: scale(1.14); fill: ${theme.squares[4]}; }
+      ${settle}%, ${holdEnd}% { opacity: 1; transform: scale(1); fill: ${theme.squares[4]}; }
+      ${dimMid}% { opacity: 0.45; transform: scale(0.82); fill: ${theme.squares[2]}; }
+      ${wipeEnd}%, 100% { opacity: 0; transform: scale(0.55); fill: ${theme.squares[1]}; }
     }
     @keyframes sweep {
-      0%, 12% { transform: translateX(-180px); opacity: 0; }
-      24% { opacity: 0.45; }
-      52% { transform: translateX(860px); opacity: 0; }
-      100% { transform: translateX(860px); opacity: 0; }
+      0% { transform: translateX(-110px); opacity: 0; }
+      3% { opacity: 0.65; }
+      22.5% { transform: translateX(810px); opacity: 0.65; }
+      27%, 100% { transform: translateX(860px); opacity: 0; }
     }
     .px-bg { animation: pxBg 12s ease-in-out infinite; }
-    .phrase { ${names.length > 1 ? `animation: phraseCycle ${totalSec}s ease-in-out infinite;` : 'opacity: 1;'} }
-    .sweep-bar { animation: sweep ${slotSec}s ease-in-out infinite; }
+    .px-lit { transform-box: fill-box; transform-origin: center; ${names.length > 1 ? `animation: pxWave ${totalSec}s ease-in-out infinite;` : 'opacity: 1;'} }
+    .sweep-bar { animation: sweep ${slotSec}s linear -${leadIn}s infinite; }
     @media (prefers-reduced-motion: reduce) {
       .phrase ~ .phrase { display: none; }
     }
