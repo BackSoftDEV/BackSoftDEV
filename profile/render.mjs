@@ -213,8 +213,12 @@ async function loadAvatarDataUri() {
 
 // 1. HEADER CARD (1280 x 420)
 async function renderHeader(mode, theme, avatarDataUri) {
-  const name = config.headerName.toUpperCase().slice(0, 8);
-  const textContent = `${name} ${config.role} ${config.location} @${config.username}`;
+  const names = (
+    Array.isArray(config.headerNames) && config.headerNames.length
+      ? config.headerNames
+      : [config.headerName]
+  ).map((s) => String(s).toUpperCase().trim());
+  const textContent = `${names.join(' ')} ${config.role} ${config.location} @${config.username}`;
   const fontCss = await fontFaceCss(textContent);
 
   // Left: Original avatar image in a rounded square frame
@@ -222,73 +226,98 @@ async function renderHeader(mode, theme, avatarDataUri) {
   const oy = 40;
   const avSize = 338;
 
-  // Right: Name in 5x7 pixel font on contribution grid
-  const cols = 42;
-  const rows = 11;
-  const nCell = 15;
-  const nStep = 18.5;
+  // Right: Cycling 5x7 pixel-font phrases on LED dot-matrix grid
+  const cols = 62;
+  const rows = 13;
+  const nCell = 10.5;
+  const nStep = 13;
   const nx = 426;
-  const ny = 64;
+  const ny = 82;
   const charW = 5;
+  const spaceW = 2;
   const charGap = 1;
-  const totalNameCols = name.length * (charW + charGap) - charGap;
-  const startCol = Math.max(1, Math.floor((cols - totalNameCols) / 2));
-  const startRow = 2;
-
-  const litSet = new Set();
-  for (let ci = 0; ci < name.length; ci++) {
-    const glyph = PIXEL_FONT[name[ci]] || PIXEL_FONT[' '];
-    for (let gy = 0; gy < 7; gy++) {
-      for (let gx = 0; gx < 5; gx++) {
-        if (glyph[gy][gx] === '1') {
-          litSet.add(`${startCol + ci * (charW + charGap) + gx},${startRow + gy}`);
-        }
-      }
-    }
-  }
+  const startRow = 3;
 
   const rand = seededRand(1337);
-  let nameGrid = '';
+  let bgGrid = '';
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const key = `${c},${r}`;
-      const isLit = litSet.has(key);
       const bgLvl = rand() < 0.62 ? 0 : rand() < 0.86 ? 1 : 2;
       const x = (nx + c * nStep).toFixed(1);
       const y = (ny + r * nStep).toFixed(1);
-      if (isLit) {
-        const delay = (0.35 + (c - startCol) * 0.05).toFixed(2);
-        nameGrid += `<rect class="px-lit" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="3" fill="${theme.squares[4]}" style="animation-delay:${delay}s"/>`;
-      } else {
-        const delay = ((c * 0.02 + r * 0.04) % 0.8).toFixed(2);
-        nameGrid += `<rect class="px-bg" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="3" fill="${theme.squares[bgLvl]}" style="animation-delay:${delay}s"/>`;
-      }
+      const delay = ((c * 0.02 + r * 0.04) % 0.8).toFixed(2);
+      bgGrid += `<rect class="px-bg" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${theme.squares[bgLvl]}" style="animation-delay:${delay}s"/>`;
     }
   }
+
+  const slotSec = 4;
+  const totalSec = names.length * slotSec;
+  let phraseGroups = '';
+
+  for (let pi = 0; pi < names.length; pi++) {
+    const phrase = names[pi];
+    let totalCols = 0;
+    for (let ci = 0; ci < phrase.length; ci++) {
+      totalCols += (phrase[ci] === ' ' ? spaceW : charW) + (ci < phrase.length - 1 ? charGap : 0);
+    }
+    let cursor = Math.max(1, Math.floor((cols - totalCols) / 2));
+    let rects = '';
+    for (let ci = 0; ci < phrase.length; ci++) {
+      const ch = phrase[ci];
+      if (ch === ' ') {
+        cursor += spaceW + charGap;
+        continue;
+      }
+      const glyph = PIXEL_FONT[ch] || PIXEL_FONT[' '];
+      for (let gy = 0; gy < 7; gy++) {
+        for (let gx = 0; gx < 5; gx++) {
+          if (glyph[gy][gx] === '1') {
+            const c = cursor + gx;
+            const r = startRow + gy;
+            if (c >= 0 && c < cols && r >= 0 && r < rows) {
+              const x = (nx + c * nStep).toFixed(1);
+              const y = (ny + r * nStep).toFixed(1);
+              rects += `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${theme.squares[4]}"/>`;
+            }
+          }
+        }
+      }
+      cursor += charW + charGap;
+    }
+    const delaySec = pi === 0 ? 0 : -(totalSec - pi * slotSec);
+    phraseGroups += `<g class="phrase" style="animation-delay:${delaySec}s">${rects}</g>`;
+  }
+
+  const slotPct = 100 / names.length;
+  const holdEnd = (slotPct * 0.78).toFixed(2);
+  const fadeOutEnd = (slotPct * 0.94).toFixed(2);
+  const fadeInStart = (100 - slotPct * 0.14).toFixed(2);
 
   const css = `
     ${fontCss}
     @keyframes pxBg {
       0%, 78% { opacity: 0.6; }
-      85%, 90% { opacity: 0.18; }
+      85%, 90% { opacity: 0.22; }
       95% { opacity: 0.85; }
       100% { opacity: 0.6; }
     }
-    @keyframes pxName {
-      0%, 76% { fill: ${theme.squares[4]}; opacity: 1; transform: scale(1); }
-      84%, 90% { fill: ${theme.squares[1]}; opacity: 0.25; transform: scale(0.84); }
-      95% { fill: ${theme.squares[2]}; opacity: 0.7; transform: scale(1.04); }
-      100% { fill: ${theme.squares[4]}; opacity: 1; transform: scale(1); }
+    @keyframes phraseCycle {
+      0%, ${holdEnd}% { opacity: 1; }
+      ${fadeOutEnd}%, ${fadeInStart}% { opacity: 0; }
+      100% { opacity: 1; }
     }
     @keyframes sweep {
-      0%, 16% { transform: translateX(-180px); opacity: 0; }
+      0%, 12% { transform: translateX(-180px); opacity: 0; }
       24% { opacity: 0.45; }
-      46% { transform: translateX(840px); opacity: 0; }
-      100% { transform: translateX(840px); opacity: 0; }
+      52% { transform: translateX(860px); opacity: 0; }
+      100% { transform: translateX(860px); opacity: 0; }
     }
     .px-bg { animation: pxBg 12s ease-in-out infinite; }
-    .px-lit { transform-box: fill-box; transform-origin: center; animation: pxName 12s ease-in-out infinite; }
-    .sweep-bar { animation: sweep 12s ease-in-out infinite; }
+    .phrase { ${names.length > 1 ? `animation: phraseCycle ${totalSec}s ease-in-out infinite;` : 'opacity: 1;'} }
+    .sweep-bar { animation: sweep ${slotSec}s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .phrase ~ .phrase { display: none; }
+    }
   `;
 
   const body = `
@@ -300,7 +329,8 @@ async function renderHeader(mode, theme, avatarDataUri) {
     <rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" rx="12" fill="none" stroke="${theme.border}" stroke-width="1.5"/>
     <clipPath id="nameClip"><rect x="${nx}" y="${ny}" width="${cols * nStep}" height="${rows * nStep}" rx="6"/></clipPath>
     <g clip-path="url(#nameClip)">
-      ${nameGrid}
+      ${bgGrid}
+      ${phraseGroups}
       <rect class="sweep-bar" x="${nx}" y="${ny}" width="110" height="${rows * nStep}" fill="url(#sweepGrad)"/>
     </g>
     <defs>
