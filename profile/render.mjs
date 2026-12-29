@@ -206,13 +206,15 @@ async function loadGithubData() {
 async function loadAvatarDataUri() {
   const avatarPath = path.join(rootDir, config.avatar);
   const buf = await sharp(avatarPath)
-    .resize(680, 680, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 90 })
+    .trim({ threshold: 18 })
+    .extend({ top: 18, bottom: 18, left: 22, right: 22, background: { r: 0, g: 0, b: 0, alpha: 1 } })
+    .resize(1000, 1000, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 95 })
     .toBuffer();
   return `data:image/jpeg;base64,${buf.toString('base64')}`;
 }
 
-// 1. HEADER CARD (1280 x 420)
+// 1. HEADER CARD (1280 x 680)
 async function renderHeader(mode, theme, avatarDataUri) {
   const names = (
     Array.isArray(config.headerNames) && config.headerNames.length
@@ -222,22 +224,23 @@ async function renderHeader(mode, theme, avatarDataUri) {
   const textContent = `${names.join(' ')} ${config.role} ${config.location} @${config.username}`;
   const fontCss = await fontFaceCss(textContent);
 
-  // Left: Original avatar image in a rounded square frame
-  const ox = 42;
-  const oy = 40;
-  const avSize = 338;
+  // Top: Original avatar image in a full-width rounded banner frame
+  const ox = 32;
+  const oy = 28;
+  const avW = 1216;
+  const avH = 380;
 
-  // Right: Cycling 5x7 pixel-font phrases on LED dot-matrix grid
+  // Bottom: Cycling 5x7 pixel-font phrases on centered LED dot-matrix grid
   const cols = 62;
-  const rows = 13;
-  const nCell = 10.5;
-  const nStep = 13;
-  const nx = 426;
-  const ny = 82;
+  const rows = 11;
+  const nStep = 14.5;
+  const nCell = 11.6;
+  const nx = (1280 - cols * nStep) / 2;
+  const ny = 428;
   const charW = 5;
   const spaceW = 2;
   const charGap = 1;
-  const startRow = 3;
+  const startRow = 2;
 
   const rand = seededRand(1337);
   let bgGrid = '';
@@ -360,26 +363,22 @@ async function renderHeader(mode, theme, avatarDataUri) {
   `;
 
   const body = `
-    <clipPath id="avatarClip"><rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" rx="12"/></clipPath>
+    <clipPath id="avatarClip"><rect x="${ox}" y="${oy}" width="${avW}" height="${avH}" rx="12"/></clipPath>
     <g clip-path="url(#avatarClip)">
-      <rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" fill="#000000"/>
-      <image href="${avatarDataUri}" x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" preserveAspectRatio="xMidYMid meet"/>
+      <rect x="${ox}" y="${oy}" width="${avW}" height="${avH}" fill="#000000"/>
+      <image href="${avatarDataUri}" x="${ox}" y="${oy}" width="${avW}" height="${avH}" preserveAspectRatio="xMidYMid meet"/>
     </g>
-    <rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" rx="12" fill="none" stroke="${theme.border}" stroke-width="1.5"/>
+    <rect x="${ox}" y="${oy}" width="${avW}" height="${avH}" rx="12" fill="none" stroke="${theme.border}" stroke-width="1.5"/>
     <clipPath id="nameClip"><rect x="${nx}" y="${ny}" width="${cols * nStep}" height="${rows * nStep}" rx="6"/></clipPath>
     <g clip-path="url(#nameClip)">
       ${bgGrid}
       ${phraseGroups}
       <g class="led-cursor"><g class="led-cursor-blink">${cursorRects}</g></g>
     </g>
-    <text x="${nx}" y="314" font-size="20" font-weight="700" fill="${theme.text}">${esc(config.role)}</text>
-    <text x="${nx}" y="346" font-size="15" font-weight="400" fill="${theme.muted}">${esc(config.location)}  ·  @${esc(config.username)}</text>
-    <rect x="${nx}" y="366" width="12" height="12" rx="2.5" fill="${theme.squares[1]}"/>
-    <rect x="${nx + 18}" y="366" width="12" height="12" rx="2.5" fill="${theme.squares[2]}"/>
-    <rect x="${nx + 36}" y="366" width="12" height="12" rx="2.5" fill="${theme.squares[3]}"/>
-    <rect x="${nx + 54}" y="366" width="12" height="12" rx="2.5" fill="${theme.squares[4]}"/>
+    <text x="640" y="616" text-anchor="middle" font-size="20" font-weight="700" fill="${theme.text}">${esc(config.role)}</text>
+    <text x="640" y="646" text-anchor="middle" font-size="15" font-weight="400" fill="${theme.muted}">${esc(config.location)}  ·  @${esc(config.username)}</text>
   `;
-  return wrapCard(1280, 420, theme, css, body);
+  return wrapCard(1280, 680, theme, css, body);
 }
 
 // 2. ABOUT CARD (1280 x 260)
