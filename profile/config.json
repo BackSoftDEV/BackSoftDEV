@@ -26,20 +26,29 @@
   "stack": [
     { "name": "Java", "icon": "openjdk" },
     { "name": "Spring", "icon": "spring" },
-    { "name": "TypeScript", "icon": "typescript" },
     { "name": "JavaScript", "icon": "javascript" },
+    { "name": "TypeScript", "icon": "typescript" },
     { "name": "React", "icon": "react" },
+    { "name": "React Router", "icon": "reactrouter" },
+    { "name": "React Hook Form", "icon": "reacthookform" },
     { "name": "Vite", "icon": "vite" },
     { "name": "Ant Design", "icon": "antdesign" },
-    { "name": "Rust", "icon": "rust" },
+    { "name": "Bootstrap", "icon": "bootstrap" },
+    { "name": "Chart.js", "icon": "chartdotjs" },
     { "name": "Three.js", "icon": "threedotjs" },
     { "name": "Socket.io", "icon": "socketdotio" },
-    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "SQL Server", "icon": "sqlserver" },
     { "name": "MySQL", "icon": "mysql" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "SQLite", "icon": "sqlite" },
     { "name": "Redis", "icon": "redis" },
     { "name": "Docker", "icon": "docker" },
     { "name": "Git", "icon": "git" },
-    { "name": "Figma", "icon": "figma" }
+    { "name": "GitHub", "icon": "github" },
+    { "name": "GitLab", "icon": "gitlab" },
+    { "name": "Postman", "icon": "postman" },
+    { "name": "Figma", "icon": "figma" },
+    { "name": "Rust", "icon": "rust" }
   ],
   "projects": [
     {

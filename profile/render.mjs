@@ -62,6 +62,7 @@ const FALLBACK_LINE_ICONS = {
   linkedin: `<rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8.5" r="1.2" fill="currentColor"/><path d="M8 11.5v5.5M12 17v-5.5m0 2c0-1.4 1.1-2.2 2.3-2.2 1.3 0 2.2.8 2.2 2.4V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
   mail: `<rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6l8.5 6.5L20.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
   globe: `<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 9h18.4M2.8 15h18.4" fill="none" stroke="currentColor" stroke-width="1.5"/>`,
+  sqlserver: `<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 10c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8M4.5 14.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" fill="none" stroke="currentColor" stroke-width="1.6"/>`,
   default: `<rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
 };
 
@@ -250,11 +251,17 @@ async function renderHeader(mode, theme, avatarDataUri) {
     }
   }
 
-  const slotSec = 4;
+  const slotSec = 4.2;
   const totalSec = names.length * slotSec;
-  const leadIn = 1.2;
-  const waveDur = 0.9;
+  const typeStep = 0.11;
+  const delStep = 0.065;
+  const leadPause = 0.25;
+  const tailPause = 0.35;
+  const pct = (t) => ((t / totalSec) * 100).toFixed(3);
+
   let phraseGroups = '';
+  let charKeyframes = '';
+  const cursorFrames = [];
 
   for (let pi = 0; pi < names.length; pi++) {
     const phrase = names[pi];
@@ -262,42 +269,72 @@ async function renderHeader(mode, theme, avatarDataUri) {
     for (let ci = 0; ci < phrase.length; ci++) {
       totalCols += (phrase[ci] === ' ' ? spaceW : charW) + (ci < phrase.length - 1 ? charGap : 0);
     }
-    let cursor = Math.max(1, Math.floor((cols - totalCols) / 2));
-    let rects = '';
+    const startCol = Math.max(1, Math.floor((cols - totalCols) / 2));
+    const slotStart = pi * slotSec;
+    const typeStart = slotStart + leadPause;
+    const delStart = slotStart + slotSec - tailPause - phrase.length * delStep;
+
+    cursorFrames.push({ t: slotStart, col: startCol });
+
+    let cursor = startCol;
+    const charCols = [];
+    let charsHtml = '';
+
     for (let ci = 0; ci < phrase.length; ci++) {
       const ch = phrase[ci];
-      if (ch === ' ') {
-        cursor += spaceW + charGap;
-        continue;
-      }
-      const glyph = PIXEL_FONT[ch] || PIXEL_FONT[' '];
-      for (let gy = 0; gy < 7; gy++) {
-        for (let gx = 0; gx < 5; gx++) {
-          if (glyph[gy][gx] === '1') {
-            const c = cursor + gx;
-            const r = startRow + gy;
-            if (c >= 0 && c < cols && r >= 0 && r < rows) {
-              const x = (nx + c * nStep).toFixed(1);
-              const y = (ny + r * nStep).toFixed(1);
-              const colDelay = (c / (cols - 1)) * waveDur + gy * 0.015;
-              const rawDelay = pi * slotSec + colDelay - leadIn;
-              const delaySec = ((((rawDelay % totalSec) + totalSec) % totalSec) - totalSec).toFixed(2);
-              rects += `<rect class="px-lit" x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${theme.squares[4]}" style="animation-delay:${delaySec}s"/>`;
+      const chW = ch === ' ' ? spaceW : charW;
+      const colStart = cursor;
+      const nextCol = Math.min(cols - 2, cursor + chW + charGap);
+      charCols.push(colStart);
+
+      const tOn = typeStart + ci * typeStep;
+      const tOff = delStart + (phrase.length - 1 - ci) * delStep;
+      cursorFrames.push({ t: tOn, col: nextCol });
+
+      if (ch !== ' ') {
+        const glyph = PIXEL_FONT[ch] || PIXEL_FONT[' '];
+        let rects = '';
+        for (let gy = 0; gy < 7; gy++) {
+          for (let gx = 0; gx < 5; gx++) {
+            if (glyph[gy][gx] === '1') {
+              const c = colStart + gx;
+              const r = startRow + gy;
+              if (c >= 0 && c < cols && r >= 0 && r < rows) {
+                const x = (nx + c * nStep).toFixed(1);
+                const y = (ny + r * nStep).toFixed(1);
+                rects += `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${theme.squares[4]}"/>`;
+              }
             }
           }
         }
+        const cls = `c-${pi}-${ci}`;
+        charKeyframes += `@keyframes k-${cls}{0%,100%{opacity:0}${pct(tOn)}%{opacity:1}${pct(tOff)}%{opacity:0}}.${cls}{opacity:0;animation:k-${cls} ${totalSec}s step-end infinite;}`;
+        charsHtml += `<g class="ch ${cls}">${rects}</g>`;
       }
-      cursor += charW + charGap;
+      cursor += chW + charGap;
     }
-    phraseGroups += `<g class="phrase">${rects}</g>`;
+
+    for (let ci = phrase.length - 1; ci >= 0; ci--) {
+      const tOff = delStart + (phrase.length - 1 - ci) * delStep;
+      cursorFrames.push({ t: tOff, col: charCols[ci] });
+    }
+
+    phraseGroups += `<g class="phrase">${charsHtml}</g>`;
   }
 
-  const slotPct = 100 / names.length;
-  const popPeak = (slotPct * 0.075).toFixed(2);
-  const settle = (slotPct * 0.14).toFixed(2);
-  const holdEnd = (slotPct * 0.86).toFixed(2);
-  const dimMid = (slotPct * 0.93).toFixed(2);
-  const wipeEnd = slotPct.toFixed(2);
+  cursorFrames.sort((a, b) => a.t - b.t);
+  const cursorKfBody = cursorFrames
+    .map((f) => `${pct(f.t)}%{transform:translateX(${(f.col * nStep).toFixed(1)}px)}`)
+    .join('');
+
+  let cursorRects = '';
+  for (let gy = 0; gy < 7; gy++) {
+    for (let gx = 0; gx < 2; gx++) {
+      const x = (nx + gx * nStep).toFixed(1);
+      const y = (ny + (startRow + gy) * nStep).toFixed(1);
+      cursorRects += `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2.2" fill="${mode === 'dark' ? '#FFFFFF' : theme.squares[4]}"/>`;
+    }
+  }
 
   const css = `
     ${fontCss}
@@ -307,24 +344,18 @@ async function renderHeader(mode, theme, avatarDataUri) {
       95% { opacity: 0.85; }
       100% { opacity: 0.6; }
     }
-    @keyframes pxWave {
-      0% { opacity: 0; transform: scale(0.55); fill: ${theme.squares[2]}; }
-      ${popPeak}% { opacity: 1; transform: scale(1.14); fill: ${theme.squares[4]}; }
-      ${settle}%, ${holdEnd}% { opacity: 1; transform: scale(1); fill: ${theme.squares[4]}; }
-      ${dimMid}% { opacity: 0.45; transform: scale(0.82); fill: ${theme.squares[2]}; }
-      ${wipeEnd}%, 100% { opacity: 0; transform: scale(0.55); fill: ${theme.squares[1]}; }
-    }
-    @keyframes sweep {
-      0% { transform: translateX(-110px); opacity: 0; }
-      3% { opacity: 0.65; }
-      22.5% { transform: translateX(810px); opacity: 0.65; }
-      27%, 100% { transform: translateX(860px); opacity: 0; }
+    @keyframes cursorMove { ${cursorKfBody} 100%{transform:translateX(${(cursorFrames[0].col * nStep).toFixed(1)}px)} }
+    @keyframes cursorBlink {
+      0%, 52% { opacity: 0.95; }
+      52.01%, 100% { opacity: 0.12; }
     }
     .px-bg { animation: pxBg 12s ease-in-out infinite; }
-    .px-lit { transform-box: fill-box; transform-origin: center; ${names.length > 1 ? `animation: pxWave ${totalSec}s ease-in-out infinite;` : 'opacity: 1;'} }
-    .sweep-bar { animation: sweep ${slotSec}s linear -${leadIn}s infinite; }
+    ${charKeyframes}
+    .led-cursor { animation: cursorMove ${totalSec}s step-end infinite; }
+    .led-cursor-blink { animation: cursorBlink 0.72s step-end infinite; }
     @media (prefers-reduced-motion: reduce) {
-      .phrase ~ .phrase { display: none; }
+      .phrase ~ .phrase, .led-cursor { display: none; }
+      .phrase:first-of-type .ch { opacity: 1 !important; }
     }
   `;
 
@@ -339,15 +370,8 @@ async function renderHeader(mode, theme, avatarDataUri) {
     <g clip-path="url(#nameClip)">
       ${bgGrid}
       ${phraseGroups}
-      <rect class="sweep-bar" x="${nx}" y="${ny}" width="110" height="${rows * nStep}" fill="url(#sweepGrad)"/>
+      <g class="led-cursor"><g class="led-cursor-blink">${cursorRects}</g></g>
     </g>
-    <defs>
-      <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="${theme.card}" stop-opacity="0"/>
-        <stop offset="50%" stop-color="${mode === 'dark' ? '#FFFFFF' : theme.squares[4]}" stop-opacity="0.55"/>
-        <stop offset="100%" stop-color="${theme.card}" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
     <text x="${nx}" y="314" font-size="20" font-weight="700" fill="${theme.text}">${esc(config.role)}</text>
     <text x="${nx}" y="346" font-size="15" font-weight="400" fill="${theme.muted}">${esc(config.location)}  ·  @${esc(config.username)}</text>
     <rect x="${nx}" y="366" width="12" height="12" rx="2.5" fill="${theme.squares[1]}"/>
@@ -410,32 +434,36 @@ async function renderAbout(theme) {
   return wrapCard(1280, 260, theme, css, body);
 }
 
-// 3. STACK CARD (1280 x 376, 8 square tiles per row)
+// 3. STACK CARD (1280 x dynamic height, 9 square tiles per row, last row centered)
 async function renderStack(theme) {
-  const tools = config.stack.slice(0, 16);
+  const tools = config.stack;
   const allText = `STACK ${tools.length} tools ` + tools.map((t) => t.name).join(' ');
   const fontCss = await fontFaceCss(allText);
 
-  const cols = 8;
-  const tileSize = 132;
-  const gapX = 20;
-  const gapY = 18;
-  const ox = 42;
+  const cols = 9;
+  const tileSize = 118;
+  const gapX = 16;
+  const gapY = 16;
   const oy = 74;
+  const rows = Math.ceil(tools.length / cols);
+  const cardH = oy + rows * tileSize + (rows - 1) * gapY + 34;
 
   let tiles = '';
   tools.forEach((tool, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const x = (ox + col * (tileSize + gapX)).toFixed(1);
+    const rowCount = Math.min(cols, tools.length - row * cols);
+    const rowOx = (1280 - (rowCount * tileSize + (rowCount - 1) * gapX)) / 2;
+    const x = (rowOx + col * (tileSize + gapX)).toFixed(1);
     const y = (oy + row * (tileSize + gapY)).toFixed(1);
-    const delay = (i * 0.09).toFixed(2);
-    const icon = getIconSvg(tool.icon, 38, theme.squares[4]);
+    const delay = (i * 0.06).toFixed(2);
+    const icon = getIconSvg(tool.icon, 34, theme.squares[4]);
+    const fontSize = tool.name.length > 12 ? 10.5 : 12;
     tiles += `<g transform="translate(${x}, ${y})">
       <g class="tile" style="animation-delay:${delay}s">
         <rect x="0" y="0" width="${tileSize}" height="${tileSize}" rx="12" fill="${theme.squares[0]}" stroke="${theme.border}" stroke-width="1.2"/>
-        <g transform="translate(${(tileSize - 38) / 2}, 30)">${icon}</g>
-        <text x="${tileSize / 2}" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="${theme.text}">${esc(tool.name)}</text>
+        <g transform="translate(${(tileSize - 34) / 2}, 26)">${icon}</g>
+        <text x="${tileSize / 2}" y="92" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="${theme.text}">${esc(tool.name)}</text>
       </g>
     </g>`;
   });
@@ -455,7 +483,7 @@ async function renderStack(theme) {
     <text x="1238" y="46" text-anchor="end" font-size="13" fill="${theme.muted}">${tools.length} tools</text>
     ${tiles}
   `;
-  return wrapCard(1280, 376, theme, css, body);
+  return wrapCard(1280, cardH, theme, css, body);
 }
 
 // 4. STATS CARD (630 x 340, half width)
