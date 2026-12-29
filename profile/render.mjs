@@ -88,39 +88,6 @@ function seededRand(seed) {
   };
 }
 
-function hexToRgb(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function rgbToHex(r, g, b) {
-  return (
-    '#' +
-    [r, g, b]
-      .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'))
-      .join('')
-  );
-}
-
-function lerpColor(a, b, t) {
-  const [r1, g1, b1] = hexToRgb(a);
-  const [r2, g2, b2] = hexToRgb(b);
-  return rgbToHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-}
-
-function build7Shades(squares5) {
-  // Expand 5 shades into 7 smooth shades (index 0 = empty, 1..6 = increasing intensity)
-  return [
-    squares5[0],
-    lerpColor(squares5[0], squares5[1], 0.55),
-    squares5[1],
-    lerpColor(squares5[1], squares5[2], 0.55),
-    squares5[2],
-    squares5[3],
-    squares5[4],
-  ];
-}
-
 function getIconSvg(slug, size, color) {
   if (slug) {
     const key = 'si' + slug[0].toUpperCase() + slug.slice(1);
@@ -234,63 +201,26 @@ async function loadGithubData() {
   }
 }
 
-// Process avatar into 40x40 intensity matrix (0 = background, 1..6 = foreground)
-async function buildAvatarGrid() {
+// Load original avatar image as an inline JPEG data URI for SVG embedding
+async function loadAvatarDataUri() {
   const avatarPath = path.join(rootDir, config.avatar);
-  const { data } = await sharp(avatarPath)
-    .resize(40, 40, { fit: 'cover', position: 'attention' })
-    .grayscale()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  // Sample border pixels to detect whether background is dark or light
-  const borderSamples = [];
-  for (let i = 0; i < 40; i++) {
-    borderSamples.push(data[i], data[39 * 40 + i], data[i * 40], data[i * 40 + 39]);
-  }
-  const avgBorder = borderSamples.reduce((a, b) => a + b, 0) / borderSamples.length;
-  const darkBg = avgBorder < 80;
-
-  const grid = [];
-  for (let y = 0; y < 40; y++) {
-    const row = [];
-    for (let x = 0; x < 40; x++) {
-      const lum = data[y * 40 + x];
-      if (darkBg) {
-        if (lum < 22) row.push(0);
-        else row.push(Math.min(6, Math.max(1, Math.ceil(((lum - 22) / 233) * 6))));
-      } else {
-        if (lum > 225) row.push(0);
-        else row.push(Math.min(6, Math.max(1, Math.ceil(((225 - lum) / 225) * 6))));
-      }
-    }
-    grid.push(row);
-  }
-  return grid;
+  const buf = await sharp(avatarPath)
+    .resize(680, 680, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 90 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${buf.toString('base64')}`;
 }
 
 // 1. HEADER CARD (1280 x 420)
-async function renderHeader(mode, theme, avatarGrid) {
-  const shades = build7Shades(theme.squares);
+async function renderHeader(mode, theme, avatarDataUri) {
   const name = config.headerName.toUpperCase().slice(0, 8);
   const textContent = `${name} ${config.role} ${config.location} @${config.username}`;
   const fontCss = await fontFaceCss(textContent);
 
-  // Left: 40x40 portrait grid (cell=7, gap=1.5 => 338.5px)
-  const cell = 7;
-  const step = 8.5;
+  // Left: Original avatar image in a rounded square frame
   const ox = 42;
   const oy = 40;
-  let portraitRects = '';
-  for (let y = 0; y < 40; y++) {
-    for (let x = 0; x < 40; x++) {
-      const lvl = avatarGrid[y][x];
-      const fill = shades[lvl];
-      const delay = ((x + y) * 0.022).toFixed(2);
-      const cls = lvl === 0 ? 'av-bg' : 'av-fg';
-      portraitRects += `<rect class="${cls}" x="${(ox + x * step).toFixed(1)}" y="${(oy + y * step).toFixed(1)}" width="${cell}" height="${cell}" rx="1.6" fill="${fill}" style="animation-delay:${delay}s"/>`;
-    }
-  }
+  const avSize = 338;
 
   // Right: Name in 5x7 pixel font on contribution grid
   const cols = 42;
@@ -338,11 +268,6 @@ async function renderHeader(mode, theme, avatarGrid) {
 
   const css = `
     ${fontCss}
-    @keyframes avPop {
-      0%, 78% { opacity: 1; transform: scale(1); }
-      85%, 90% { opacity: 0.06; transform: scale(0.72); }
-      100% { opacity: 1; transform: scale(1); }
-    }
     @keyframes pxBg {
       0%, 78% { opacity: 0.6; }
       85%, 90% { opacity: 0.18; }
@@ -361,15 +286,18 @@ async function renderHeader(mode, theme, avatarGrid) {
       46% { transform: translateX(840px); opacity: 0; }
       100% { transform: translateX(840px); opacity: 0; }
     }
-    .av-fg { transform-box: fill-box; transform-origin: center; animation: avPop 12s ease-in-out infinite; }
-    .av-bg { opacity: 0.55; }
     .px-bg { animation: pxBg 12s ease-in-out infinite; }
     .px-lit { transform-box: fill-box; transform-origin: center; animation: pxName 12s ease-in-out infinite; }
     .sweep-bar { animation: sweep 12s ease-in-out infinite; }
   `;
 
   const body = `
-    <g>${portraitRects}</g>
+    <clipPath id="avatarClip"><rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" rx="12"/></clipPath>
+    <g clip-path="url(#avatarClip)">
+      <rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" fill="#000000"/>
+      <image href="${avatarDataUri}" x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" preserveAspectRatio="xMidYMid meet"/>
+    </g>
+    <rect x="${ox}" y="${oy}" width="${avSize}" height="${avSize}" rx="12" fill="none" stroke="${theme.border}" stroke-width="1.5"/>
     <clipPath id="nameClip"><rect x="${nx}" y="${ny}" width="${cols * nStep}" height="${rows * nStep}" rx="6"/></clipPath>
     <g clip-path="url(#nameClip)">
       ${nameGrid}
@@ -815,7 +743,7 @@ async function renderFooter(theme) {
 }
 
 function pictureTag(name, alt, width) {
-  return `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg"><img src="profile/cards/${name}-light.svg" alt="${esc(alt)}" width="${width}"></picture>`;
+  return `<img src="profile/cards/${name}-dark.svg#gh-dark-mode-only" alt="${esc(alt)}" width="${width}"><img src="profile/cards/${name}-light.svg#gh-light-mode-only" alt="${esc(alt)}" width="${width}">`;
 }
 
 function buildReadme() {
@@ -868,12 +796,12 @@ function buildReadme() {
 
 // Main execution
 await fs.mkdir(cardsDir, { recursive: true });
-const [gh, avatarGrid] = await Promise.all([loadGithubData(), buildAvatarGrid()]);
+const [gh, avatarDataUri] = await Promise.all([loadGithubData(), loadAvatarDataUri()]);
 
 for (const mode of ['light', 'dark']) {
   const theme = config.theme[mode];
   const outputs = [
-    ['header', await renderHeader(mode, theme, avatarGrid)],
+    ['header', await renderHeader(mode, theme, avatarDataUri)],
     ['about', await renderAbout(theme)],
     ['stack', await renderStack(theme)],
     ['stats', await renderStats(theme, gh)],
